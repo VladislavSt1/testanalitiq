@@ -1,0 +1,344 @@
+openapi: 3.0.3
+info:
+  title: Petrushka Green Partner Stores API
+  version: 1.0.0
+  description: API для экрана выбора магазина-партнера в мобильном приложении.
+servers:
+  - url: https://api.petrushka-green.example
+paths:
+  /api/v1/partner-stores:
+    get:
+      summary: Получить список магазинов-партнеров
+      description: Возвращает магазины-партнеры, доступные пользователю для перехода на внешний ресурс.
+      operationId: getPartnerStores
+      parameters:
+        - name: latitude
+          in: query
+          required: false
+          description: Широта адреса доставки пользователя.
+          schema:
+            type: number
+            format: double
+            example: 55.751244
+        - name: longitude
+          in: query
+          required: false
+          description: Долгота адреса доставки пользователя.
+          schema:
+            type: number
+            format: double
+            example: 37.618423
+        - name: city_id
+          in: query
+          required: false
+          description: Идентификатор города пользователя, если координаты не переданы.
+          schema:
+            type: string
+            example: moscow
+        - name: platform
+          in: query
+          required: false
+          description: Платформа приложения.
+          schema:
+            type: string
+            enum: [ios, android, web]
+            example: ios
+        - name: app_version
+          in: query
+          required: false
+          description: Версия приложения.
+          schema:
+            type: string
+            example: 2.14.0
+        - name: Accept-Language
+          in: header
+          required: false
+          schema:
+            type: string
+            example: ru-RU
+        - name: X-Request-Id
+          in: header
+          required: false
+          schema:
+            type: string
+            format: uuid
+            example: 7f3b6f6e-9d42-4d5a-91b8-4f7f97c9a8c1
+      security:
+        - bearerAuth: []
+        - {}
+      responses:
+        '200':
+          description: Список магазинов успешно получен.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerStoresResponse'
+              examples:
+                success:
+                  value:
+                    data:
+                      screen:
+                        title: Выберите магазин
+                      stores:
+                        - id: metro
+                          name: METRO
+                          logo:
+                            url: https://cdn.petrushka-green.example/partners/metro/logo.png
+                            backgroundColor: '#111111'
+                            alt: METRO
+                          delivery:
+                            type: scheduled
+                            title: Ближайшая доставка
+                            dateText: сегодня
+                            timeWindow:
+                              from: '21:00'
+                              to: '23:00'
+                              timezone: Europe/Moscow
+                            displayText: Ближайшая доставка сегодня 21:00–23:00
+                          target:
+                            type: external_url
+                            url: https://partner.metro.example/?utm_source=petrushka_green&utm_medium=mobile_app
+                            openIn: external_browser
+                          isAvailable: true
+                          sortOrder: 10
+                          analytics:
+                            clickEvent: partner_store_click
+                            params:
+                              partnerId: metro
+                              position: 1
+                    meta:
+                      requestId: 7f3b6f6e-9d42-4d5a-91b8-4f7f97c9a8c1
+                      generatedAt: '2026-06-10T12:00:00+03:00'
+        '400':
+          description: Некорректные параметры запроса.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: INVALID_GEO_COORDINATES
+                  message: Некорректные координаты пользователя
+                meta:
+                  requestId: 7f3b6f6e-9d42-4d5a-91b8-4f7f97c9a8c1
+        '503':
+          description: Сервис временно недоступен.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: PARTNER_STORES_TEMPORARILY_UNAVAILABLE
+                  message: Список магазинов временно недоступен. Попробуйте позже
+                meta:
+                  requestId: 7f3b6f6e-9d42-4d5a-91b8-4f7f97c9a8c1
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    PartnerStoresResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [screen, stores]
+          properties:
+            screen:
+              $ref: '#/components/schemas/Screen'
+            stores:
+              type: array
+              items:
+                $ref: '#/components/schemas/PartnerStore'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    Screen:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          example: Выберите магазин
+    PartnerStore:
+      type: object
+      required:
+        - id
+        - name
+        - logo
+        - delivery
+        - target
+        - isAvailable
+        - sortOrder
+      properties:
+        id:
+          type: string
+          example: metro
+        name:
+          type: string
+          example: METRO
+        logo:
+          $ref: '#/components/schemas/Logo'
+        delivery:
+          $ref: '#/components/schemas/Delivery'
+        target:
+          $ref: '#/components/schemas/Target'
+        isAvailable:
+          type: boolean
+          example: true
+        sortOrder:
+          type: integer
+          example: 10
+        analytics:
+          $ref: '#/components/schemas/Analytics'
+    Logo:
+      type: object
+      required: [url, alt]
+      properties:
+        url:
+          type: string
+          format: uri
+          example: https://cdn.petrushka-green.example/partners/metro/logo.png
+        backgroundColor:
+          type: string
+          nullable: true
+          example: '#111111'
+        alt:
+          type: string
+          example: METRO
+    Delivery:
+      oneOf:
+        - $ref: '#/components/schemas/ScheduledDelivery'
+        - $ref: '#/components/schemas/ExpressDelivery'
+      discriminator:
+        propertyName: type
+        mapping:
+          scheduled: '#/components/schemas/ScheduledDelivery'
+          express: '#/components/schemas/ExpressDelivery'
+    ScheduledDelivery:
+      type: object
+      required: [type, title, dateText, timeWindow, displayText]
+      properties:
+        type:
+          type: string
+          enum: [scheduled]
+          example: scheduled
+        title:
+          type: string
+          example: Ближайшая доставка
+        dateText:
+          type: string
+          example: сегодня
+        timeWindow:
+          $ref: '#/components/schemas/TimeWindow'
+        displayText:
+          type: string
+          example: Ближайшая доставка сегодня 21:00–23:00
+    ExpressDelivery:
+      type: object
+      required: [type, title, duration, displayText]
+      properties:
+        type:
+          type: string
+          enum: [express]
+          example: express
+        title:
+          type: string
+          example: Быстрая доставка
+        duration:
+          $ref: '#/components/schemas/DeliveryDuration'
+        displayText:
+          type: string
+          example: Быстрая доставка от 20 до 60 минут
+    TimeWindow:
+      type: object
+      required: [from, to, timezone]
+      properties:
+        from:
+          type: string
+          pattern: '^([01]\\d|2[0-3]):[0-5]\\d$'
+          example: '21:00'
+        to:
+          type: string
+          pattern: '^([01]\\d|2[0-3]):[0-5]\\d$'
+          example: '23:00'
+        timezone:
+          type: string
+          example: Europe/Moscow
+    DeliveryDuration:
+      type: object
+      required: [minMinutes, maxMinutes]
+      properties:
+        minMinutes:
+          type: integer
+          minimum: 1
+          example: 20
+        maxMinutes:
+          type: integer
+          minimum: 1
+          example: 60
+    Target:
+      type: object
+      required: [type, url, openIn]
+      properties:
+        type:
+          type: string
+          enum: [external_url]
+          example: external_url
+        url:
+          type: string
+          format: uri
+          example: https://partner.metro.example/?utm_source=petrushka_green&utm_medium=mobile_app
+        openIn:
+          type: string
+          enum: [external_browser, webview]
+          example: external_browser
+    Analytics:
+      type: object
+      properties:
+        clickEvent:
+          type: string
+          example: partner_store_click
+        params:
+          type: object
+          additionalProperties: true
+          example:
+            partnerId: metro
+            position: 1
+    Meta:
+      type: object
+      required: [requestId, generatedAt]
+      properties:
+        requestId:
+          type: string
+          format: uuid
+          example: 7f3b6f6e-9d42-4d5a-91b8-4f7f97c9a8c1
+        generatedAt:
+          type: string
+          format: date-time
+          example: '2026-06-10T12:00:00+03:00'
+    ErrorResponse:
+      type: object
+      required: [error, meta]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              example: INVALID_GEO_COORDINATES
+            message:
+              type: string
+              example: Некорректные координаты пользователя
+        meta:
+          type: object
+          required: [requestId]
+          properties:
+            requestId:
+              type: string
+              format: uuid
+              example: 7f3b6f6e-9d42-4d5a-91b8-4f7f97c9a8c1

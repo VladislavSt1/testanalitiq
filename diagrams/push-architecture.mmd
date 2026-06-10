@@ -1,0 +1,38 @@
+flowchart LR
+    mobile[Mobile App]
+    bff[Mobile BFF / API Gateway]
+
+    order[Order Service]
+    cart[Cart Service]
+    catalog[Catalog & Inventory Service]
+    marketing[Marketing / Campaign Service]
+    profile[User Profile & Preferences Service]
+    device[Device Token Service]
+
+    bus[(Message Broker\nKafka / RabbitMQ)]
+    notification[Notification Orchestrator]
+    template[Template Service]
+    notifdb[(Notification DB)]
+    scheduler[Scheduler / Retry Worker]
+    provider[Push Provider Adapter\nAPNs / FCM / Huawei]
+    external[External Push Providers]
+
+    mobile --> bff
+    bff --> cart
+    bff --> order
+    bff --> device
+
+    order --> bus
+    cart --> bus
+    catalog --> bus
+    marketing --> bus
+
+    bus --> notification
+    scheduler --> notification
+    notification --> profile
+    notification --> device
+    notification --> template
+    notification --> notifdb
+    notification --> provider
+    provider --> external
+    external --> mobile

@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant Source as Source Service
+    participant Broker as Message Broker
+    participant Notif as Notification Orchestrator
+    participant Pref as Preferences Service
+    participant Tokens as Device Token Service
+    participant Tpl as Template Service
+    participant Provider as Push Provider
+    participant App as Mobile App
+
+    Source->>Broker: Publish domain event
+    Broker->>Notif: Consume event
+    Notif->>Notif: Check idempotency and event type
+    Notif->>Pref: Get user preferences
+    Pref-->>Notif: Preferences and consents
+    Notif->>Tpl: Get template
+    Tpl-->>Notif: Localized template
+    Notif->>Tokens: Get active device tokens
+    Tokens-->>Notif: Device tokens
+    Notif->>Provider: Send push
+    Provider-->>Notif: Send result
+    Provider-->>App: Push notification
+    Notif->>Notif: Save status and metrics

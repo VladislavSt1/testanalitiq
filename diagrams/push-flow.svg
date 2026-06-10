@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="560" viewBox="0 0 1280 560">
+<defs>
+  <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+    <polygon points="0 0, 10 3.5, 0 7" fill="#333"/>
+  </marker>
+  <style>
+    .title { font: 700 24px Arial, sans-serif; fill: #111; }
+    .num { font: 700 18px Arial, sans-serif; fill: #111; }
+    .label { font: 700 14px Arial, sans-serif; fill: #111; }
+    .small { font: 13px Arial, sans-serif; fill: #333; }
+    .box { fill: #ffffff; stroke: #333; stroke-width: 1.5; }
+    .main { fill: #f3f7ff; stroke: #333; stroke-width: 1.5; }
+    .arrow { stroke: #333; stroke-width: 1.5; fill: none; }
+  </style>
+</defs>
+<text x="40" y="42" class="title">Процесс отправки PUSH-уведомления</text>
+<rect x="50" y="90" width="250" height="105" rx="14" class="box"/>
+<circle cx="76" cy="118" r="17" fill="#f6f6f6" stroke="#333"/>
+<text x="76" y="124" text-anchor="middle" class="num">1</text>
+<text x="100" y="120" class="label">Доменный сервис</text>
+<text x="74" y="152" class="small">Публикует событие</text>
+<text x="74" y="170" class="small">OrderCancelled / CartItemUnavailable</text>
+<rect x="355" y="90" width="250" height="105" rx="14" class="box"/>
+<circle cx="381" cy="118" r="17" fill="#f6f6f6" stroke="#333"/>
+<text x="381" y="124" text-anchor="middle" class="num">2</text>
+<text x="405" y="120" class="label">Message Broker</text>
+<text x="379" y="152" class="small">Доставляет событие</text>
+<text x="379" y="170" class="small">в Notification Orchestrator</text>
+<rect x="660" y="90" width="250" height="105" rx="14" class="main"/>
+<circle cx="686" cy="118" r="17" fill="#f6f6f6" stroke="#333"/>
+<text x="686" y="124" text-anchor="middle" class="num">3</text>
+<text x="710" y="120" class="label">Notification Orchestrator</text>
+<text x="684" y="152" class="small">Проверяет идемпотентность,</text>
+<text x="684" y="170" class="small">тип события и правила отправки</text>
+<rect x="965" y="90" width="250" height="105" rx="14" class="box"/>
+<circle cx="991" cy="118" r="17" fill="#f6f6f6" stroke="#333"/>
+<text x="991" y="124" text-anchor="middle" class="num">4</text>
+<text x="1015" y="120" class="label">Preferences Service</text>
+<text x="989" y="152" class="small">Возвращает согласия,</text>
+<text x="989" y="170" class="small">язык и quiet hours</text>
+<rect x="50" y="280" width="250" height="105" rx="14" class="box"/>
+<circle cx="76" cy="308" r="17" fill="#f6f6f6" stroke="#333"/>
+<text x="76" y="314" text-anchor="middle" class="num">5</text>
+<text x="100" y="310" class="label">Template Service</text>
+<text x="74" y="342" class="small">Возвращает локализованный</text>
+<text x="74" y="360" class="small">шаблон уведомления</text>
+<rect x="355" y="280" width="250" height="105" rx="14" class="box"/>
+<circle cx="381" cy="308" r="17" fill="#f6f6f6" stroke="#333"/>
+<text x="381" y="314" text-anchor="middle" class="num">6</text>
+<text x="405" y="310" class="label">Device Token Service</text>
+<text x="379" y="342" class="small">Возвращает активные</text>
+<text x="379" y="360" class="small">push-токены пользователя</text>
+<rect x="660" y="280" width="250" height="105" rx="14" class="box"/>
+<circle cx="686" cy="308" r="17" fill="#f6f6f6" stroke="#333"/>
+<text x="686" y="314" text-anchor="middle" class="num">7</text>
+<text x="710" y="310" class="label">Push Provider</text>
+<text x="684" y="342" class="small">Отправляет PUSH через</text>
+<text x="684" y="360" class="small">APNs / FCM / Huawei</text>
+<rect x="965" y="280" width="250" height="105" rx="14" class="box"/>
+<circle cx="991" cy="308" r="17" fill="#f6f6f6" stroke="#333"/>
+<text x="991" y="314" text-anchor="middle" class="num">8</text>
+<text x="1015" y="310" class="label">Mobile App</text>
+<text x="989" y="342" class="small">Получает уведомление и</text>
+<text x="989" y="360" class="small">открывает нужный deep link</text>
+<line x1="300" y1="142.5" x2="355" y2="142.5" class="arrow" marker-end="url(#arrowhead)"/>
+<line x1="605" y1="142.5" x2="660" y2="142.5" class="arrow" marker-end="url(#arrowhead)"/>
+<line x1="910" y1="142.5" x2="965" y2="142.5" class="arrow" marker-end="url(#arrowhead)"/>
+<path d="M 1090.0 195 C 1090.0 255, 175.0 220, 175.0 280" class="arrow" marker-end="url(#arrowhead)"/>
+<line x1="300" y1="332.5" x2="355" y2="332.5" class="arrow" marker-end="url(#arrowhead)"/>
+<line x1="605" y1="332.5" x2="660" y2="332.5" class="arrow" marker-end="url(#arrowhead)"/>
+<line x1="910" y1="332.5" x2="965" y2="332.5" class="arrow" marker-end="url(#arrowhead)"/>
+<text x="50" y="520" class="small">Результаты отправки сохраняются в Notification DB; временные ошибки уходят в retry, постоянные — в DLQ или приводят к деактивации токена.</text>
+</svg>
